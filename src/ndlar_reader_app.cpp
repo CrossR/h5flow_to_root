@@ -28,15 +28,18 @@ struct CLIArgs
     std::string h5flow_file = "";
     ndlar::hdf5::paths::HitType hit_type = ndlar::hdf5::paths::HitType::Prompt;
     bool has_mc = true;
+    std::string output_path = "event_products.root";
 };
 
 void print_usage(const char *prog_name)
 {
-    std::cerr << "Usage: " << prog_name << " <h5flow_file.hdf5> [hit_type]\n";
-    std::cerr << "  <h5flow_file.hdf5> : Path to the HDF5 file containing the event data.\n";
-    std::cerr << "  --hit-type         : Optional. Specify the hit type to read. Valid options are:\n";
-    std::cerr << "                       prompt (default), merged, final\n";
-    std::cerr << "  --data             : Optional. Specify if the data is real (not MC). Default is MC.\n";
+    std::cerr << "Usage: " << prog_name << " <h5flow_file.hdf5> [hit_type]" << std::endl;
+    std::cerr << "Options:" << std::endl;
+    std::cerr << "  <h5flow_file.hdf5> : Path to the HDF5 file containing the event data." << std::endl;
+    std::cerr << "  --hit-type         : Optional. Specify the hit type to read. Valid options are:" << std::endl;
+    std::cerr << "                       prompt (default), merged, final" << std::endl;
+    std::cerr << "  --data             : Optional. Specify if the data is real (not MC). Default is MC." << std::endl;
+    std::cerr << "  --output           : Optional. Specify the output ROOT file path. Default is 'event_products.root'." << std::endl;
 }
 
 CLIArgs parse_cli_args(int argc, char **argv)
@@ -72,6 +75,10 @@ CLIArgs parse_cli_args(int argc, char **argv)
         {
             args.has_mc = false;
         }
+        else if (arg == "--output")
+        {
+            args.output_path = argv[++i];
+        }
         else
         {
             throw std::invalid_argument("Unexpected argument: " + arg);
@@ -105,8 +112,8 @@ int ndlar::run_reader_app(int argc, char **argv)
     auto server = std::make_unique<HepEVD::HepEVDServer>(geometry);
 
 #if defined(ROOT_FOUND)
-    std::cout << "ROOT found. Writing event products to ROOT file 'event_products.root'.\n";
-    auto root_writer = std::make_unique<ndlar::RootWriter>("event_products.root");
+    std::cout << "ROOT found. Writing event products to ROOT file '" << args.output_path << "'." << std::endl;
+    auto root_writer = std::make_unique<ndlar::RootWriter>(args.output_path);
 #endif
 
     try
@@ -154,7 +161,7 @@ int ndlar::run_reader_app(int argc, char **argv)
                     ndlar::hdf5::print_debug_matches(ev);
 
                 std::cout << "Event " << i << ": trigger=" << ev.trigger_id << ", hits=" << ev.hit_x.size() << ", matched_values=" << ev.hit_pdg.size()
-                        << ", spill=" << ev.spill_id << ", traj=" << ev.mcp_id.size() << ", nu_vtx=" << ev.nuID.size() << "\n";
+                        << ", spill=" << ev.spill_id << ", traj=" << ev.mcp_id.size() << ", nu_vtx=" << ev.nuID.size() << std::endl;
             }
 
             // Is HepEVD disabled?
@@ -197,22 +204,22 @@ int ndlar::run_reader_app(int argc, char **argv)
         }
 
         const double n = num_events > 0 ? static_cast<double>(num_events) : 1.0;
-        std::cout << "-------------------------------------------\n";
+        std::cout << "-------------------------------------------" << std::endl;
 
 #if defined(ROOT_FOUND)
-        std::cout << "Writing event products to ROOT file 'event_products.root'.\n";
+        std::cout << "Writing event products to ROOT file '" << args.output_path << "'." << std::endl;
         root_writer->Write();
-        std::cout << "ROOT file write complete.\n";
+        std::cout << "ROOT file write complete." << std::endl;
 #endif
     }
     catch (const HighFive::Exception &err)
     {
-        std::cerr << "HDF5 Error: " << err.what() << "\n";
+        std::cerr << "HDF5 Error: " << err.what() << std::endl;
         return 1;
     }
     catch (const std::exception &err)
     {
-        std::cerr << "Runtime error: " << err.what() << "\n";
+        std::cerr << "Runtime error: " << err.what() << std::endl;
         return 1;
     }
 

@@ -113,7 +113,7 @@ int ndlar::run_reader_app(int argc, char **argv)
 
 #if defined(ROOT_FOUND)
     std::cout << "ROOT found. Writing event products to ROOT file '" << args.output_path << "'." << std::endl;
-    auto root_writer = std::make_unique<ndlar::RootWriter>(args.output_path);
+    auto root_writer = std::make_unique<ndlar::RootWriter>(args.output_path, args.has_mc);
 #endif
 
     try

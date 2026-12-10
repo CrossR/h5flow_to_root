@@ -96,6 +96,12 @@ target_include_directories(test_h5_reader PRIVATE
 # Link the HDF5 library and its include directories
 target_link_libraries(test_h5_reader PRIVATE ${TARGET_LIBRARIES})
 
+# Dictionaries for the nested vector types in the output tree.
+if (ROOT_FOUND)
+	target_include_directories(test_h5_reader PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	root_generate_dictionary(G__ndlar_dict root_types.hpp LINKDEF src/root_linkdef.h MODULE test_h5_reader)
+endif()
+
 # Library Export Code...
 set(LIB_SOURCES ${SOURCE_FILES})
 list(REMOVE_ITEM LIB_SOURCES test_h5_reader.cxx src/ndlar_reader_app.cpp src/geometry.cpp src/to_root.cpp)

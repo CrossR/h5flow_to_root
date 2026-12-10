@@ -1,6 +1,7 @@
 
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 
 #include "hep_evd.h"
@@ -44,25 +45,34 @@ void print_usage(const char *prog_name)
     std::cerr << "  --display          : Optional. Also show each event in the HepEVD event display." << std::endl;
 }
 
-CLIArgs parse_cli_args(int argc, char **argv)
+// Returns nothing if the help message was asked for.
+std::optional<CLIArgs> parse_cli_args(int argc, char **argv)
 {
     CLIArgs args;
 
     for (int i = 1; i < argc; ++i)
     {
-        std::string arg = argv[i];
+        const std::string arg = argv[i];
+
+        // The value following an option, such as the path after --output.
+        const auto value = [&]() -> std::string
+        {
+            if (i + 1 >= argc)
+                throw std::invalid_argument(arg + " needs a value");
+            return argv[++i];
+        };
+
         if (arg == "-h" || arg == "--help")
         {
-            print_usage(argv[0]);
-            break;
+            return std::nullopt;
         }
-        else if (arg[0] != '-' && args.h5flow_file.empty())
+        else if (!arg.empty() && arg[0] != '-' && args.h5flow_file.empty())
         {
             args.h5flow_file = arg;
         }
-        else if (arg == "--hit-type" && i + 1 < argc)
+        else if (arg == "--hit-type")
         {
-            std::string hit_type_arg = argv[++i];
+            const std::string hit_type_arg = value();
 
             if (hit_type_arg == "prompt")
                 args.hit_type = ndlar::hdf5::paths::HitType::Prompt;
@@ -83,7 +93,7 @@ CLIArgs parse_cli_args(int argc, char **argv)
         }
         else if (arg == "--output")
         {
-            args.output_path = argv[++i];
+            args.output_path = value();
         }
         else
         {
@@ -92,7 +102,7 @@ CLIArgs parse_cli_args(int argc, char **argv)
     }
 
     if (args.h5flow_file.empty())
-        throw std::runtime_error("Missing required argument: <h5flow_file.hdf5>");
+        throw std::invalid_argument("Missing required argument: <h5flow_file.hdf5>");
 
     return args;
 }
@@ -108,7 +118,25 @@ int ndlar::run_reader_app(int argc, char **argv)
         return 1;
     }
 
-    CLIArgs args{parse_cli_args(argc, argv)};
+    std::optional<CLIArgs> parsed_args;
+    try
+    {
+        parsed_args = parse_cli_args(argc, argv);
+    }
+    catch (const std::invalid_argument &err)
+    {
+        std::cerr << "Error: " << err.what() << std::endl;
+        print_usage(argv[0]);
+        return 1;
+    }
+
+    if (!parsed_args)
+    {
+        print_usage(argv[0]);
+        return 0;
+    }
+
+    const CLIArgs &args = *parsed_args;
 
     const auto file_path = args.h5flow_file;
     const auto hit_type = args.hit_type;
@@ -166,8 +194,9 @@ int ndlar::run_reader_app(int argc, char **argv)
                 if (has_mc)
                     ndlar::hdf5::print_debug_matches(ev);
 
-                std::cout << "Event " << i << ": trigger=" << ev.trigger_id << ", hits=" << ev.hit_x.size() << ", matched_values=" << ev.hit_pdg.size()
-                        << ", spill=" << ev.spill_id << ", traj=" << ev.mcp_id.size() << ", nu_vtx=" << ev.nuID.size() << std::endl;
+                std::cout << "Event " << i << ": trigger=" << ev.trigger_id << ", hits=" << ev.hit_x.size()
+                          << ", matched_values=" << ev.hit_pdg.size() << ", spill=" << ev.spill_id << ", traj=" << ev.mcp_id.size()
+                          << ", nu_vtx=" << ev.nuID.size() << std::endl;
             }
 
             if (!args.display)

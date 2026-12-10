@@ -61,11 +61,7 @@ target_link_libraries(h5lzf PRIVATE hdf5::hdf5)
 target_compile_options(h5lzf PRIVATE -w)
 
 # The reader library, usable from other projects.
-add_library(ndlar_hdf5_reader SHARED
-	src/interface.cpp
-	src/hdf5/types.cpp
-	src/hdf5/collector.cpp
-)
+add_library(ndlar_hdf5_reader SHARED src/interface.cpp)
 target_link_libraries(ndlar_hdf5_reader
 	PRIVATE HighFive::HighFive $<BUILD_INTERFACE:h5lzf>
 	PUBLIC hdf5::hdf5
@@ -84,7 +80,7 @@ add_executable(test_h5_reader
 	src/ndlar_reader_app.cpp
 	src/geometry.cpp
 )
-target_link_libraries(test_h5_reader PRIVATE ndlar_hdf5_reader HighFive::HighFive HepEVD h5lzf)
+target_link_libraries(test_h5_reader PRIVATE ndlar_hdf5_reader HepEVD)
 
 if (ROOT_FOUND)
 	target_sources(test_h5_reader PRIVATE src/to_root.cpp)
@@ -108,10 +104,6 @@ install(TARGETS ndlar_hdf5_reader
 )
 
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/ndlar
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-)
-
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/highfive/include/highfive
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 

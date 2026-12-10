@@ -28,6 +28,7 @@ struct CLIArgs
     std::string h5flow_file = "";
     ndlar::hdf5::paths::HitType hit_type = ndlar::hdf5::paths::HitType::Prompt;
     bool has_mc = true;
+    bool display = false;
     std::string output_path = "event_products.root";
 };
 
@@ -40,6 +41,7 @@ void print_usage(const char *prog_name)
     std::cerr << "                       prompt (default), merged, final" << std::endl;
     std::cerr << "  --data             : Optional. Specify if the data is real (not MC). Default is MC." << std::endl;
     std::cerr << "  --output           : Optional. Specify the output ROOT file path. Default is 'event_products.root'." << std::endl;
+    std::cerr << "  --display          : Optional. Also show each event in the HepEVD event display." << std::endl;
 }
 
 CLIArgs parse_cli_args(int argc, char **argv)
@@ -74,6 +76,10 @@ CLIArgs parse_cli_args(int argc, char **argv)
         else if (arg == "--data")
         {
             args.has_mc = false;
+        }
+        else if (arg == "--display")
+        {
+            args.display = true;
         }
         else if (arg == "--output")
         {
@@ -164,9 +170,7 @@ int ndlar::run_reader_app(int argc, char **argv)
                         << ", spill=" << ev.spill_id << ", traj=" << ev.mcp_id.size() << ", nu_vtx=" << ev.nuID.size() << std::endl;
             }
 
-            // Is HepEVD disabled?
-            const char *noDisplay = std::getenv("HEP_EVD_NO_DISPLAY");
-            if (noDisplay && std::string(noDisplay) == "1")
+            if (!args.display)
                 continue;
 
             // INFO: Since this is just an MVP...just run HepEVD, not full Pandora reco.

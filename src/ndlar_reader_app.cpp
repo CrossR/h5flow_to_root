@@ -178,7 +178,7 @@ void run(const CLIArgs &args)
 
 #if defined(ROOT_FOUND)
         // The input files don't have run or subrun numbers.
-        root_writer.Fill(ev, 0, 0, i);
+        root_writer.Fill(ev, 0, 0);
 #endif
 
         if (i % info_interval == 0)

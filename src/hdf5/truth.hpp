@@ -11,10 +11,10 @@
 
 #include "hdf5/readers.hpp"
 #include "hdf5/schema.hpp"
-#include "ndlar/hdf5/paths.hpp"
-#include "ndlar/hdf5/types.hpp"
+#include "ndlar_io/paths.hpp"
+#include "ndlar_io/types.hpp"
 
-namespace ndlar::hdf5
+namespace ndlar_io
 {
 
 class TruthReader
@@ -56,4 +56,4 @@ private:
     std::unordered_map<int64_t, std::vector<size_t>> interaction_rows_;
 };
 
-} // namespace ndlar::hdf5
+} // namespace ndlar_io

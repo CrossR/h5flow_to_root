@@ -69,19 +69,19 @@ line above says a different port is being used.)
 ### As a library
 
 ```cpp
-#include "ndlar/interface.hpp"
+#include "ndlar_io/interface.hpp"
 
-ndlar::hdf5::HDF5EventProvider provider("input.FLOW.hdf5");
+ndlar_io::HDF5EventProvider provider("input.FLOW.hdf5");
 
 for (size_t i = 0; i < provider.get_num_events(); ++i)
 {
-    const ndlar::hdf5::EventProducts event = provider.get_event(i);
+    const ndlar_io::EventProducts event = provider.get_event(i);
     // event.hits.x, event.particles.pdg, ...
 }
 ```
 
-After `make install`, use `find_package(ndlar_hdf5_reader)` and link against
-`ndlar_hdf5_reader::ndlar_hdf5_reader`.
+After `make install`, use `find_package(ndlar_io)` and link against
+`ndlar_io::ndlar_io`.
 
 ## How the input files are laid out
 
@@ -118,12 +118,12 @@ h5ls -v file.hdf5/charge/calib_prompt_hits/data   # the columns of one table
 
 | To change... | Edit |
 |---|---|
-| Where something is found in the input file | [paths.hpp](include/ndlar/hdf5/paths.hpp) |
+| Where something is found in the input file | [paths.hpp](include/ndlar_io/paths.hpp) |
 | Which columns are read from a table | [schema.hpp](src/hdf5/schema.hpp) |
 | How an event is put together | [interface.cpp](src/interface.cpp) |
 | How MC truth is read and converted | [truth.cpp](src/hdf5/truth.cpp) |
 | What ends up in the ROOT file | [to_root.cpp](src/to_root.cpp) |
-| Command line options | [ndlar_reader_app.cpp](src/ndlar_reader_app.cpp) |
+| Command line options | [reader_app.cpp](src/reader_app.cpp) |
 
 [readers.hpp](src/hdf5/readers.hpp) holds the code that actually talks to HDF5,
 and shouldn't need to change often.
@@ -131,7 +131,7 @@ and shouldn't need to change often.
 For example, to add a new column from the true particles to the output:
 
 1. Add it to `Trajectory` in `schema.hpp`, and to its `NDLAR_TABLE` list.
-2. Add a vector for it to `Particles` in [types.hpp](include/ndlar/hdf5/types.hpp).
+2. Add a vector for it to `Particles` in [types.hpp](include/ndlar_io/types.hpp).
 3. Fill that vector in `append_trajectories` in `truth.cpp`.
 4. Add a `tree_->Branch(...)` line in `to_root.cpp`.
 

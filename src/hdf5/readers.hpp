@@ -1,6 +1,6 @@
 #pragma once
 
-// Reading tables and following links. See ndlar/hdf5/paths.hpp for what those are.
+// Reading tables and following links. See ndlar_io/paths.hpp for what those are.
 
 #include <algorithm>
 #include <array>
@@ -16,10 +16,10 @@
 #include <highfive/H5File.hpp>
 
 #include "hdf5/schema.hpp"
-#include "ndlar/common.hpp"
-#include "ndlar/hdf5/paths.hpp"
+#include "ndlar_io/common.hpp"
+#include "ndlar_io/paths.hpp"
 
-namespace ndlar::hdf5
+namespace ndlar_io
 {
 
 // Reads rows of one table.
@@ -66,7 +66,7 @@ public:
             const size_t first = indices[i];
             size_t last = first;
             size_t end = i + 1;
-            while (end < indices.size() && indices[end] >= last && indices[end] - last <= ndlar::kReadGapTolerance + 1)
+            while (end < indices.size() && indices[end] >= last && indices[end] - last <= ndlar_io::kReadGapTolerance + 1)
                 last = indices[end++];
 
             const std::vector<Row> block = read(first, last - first + 1);
@@ -143,7 +143,7 @@ public:
         {
             const size_t first = indices[i];
             size_t end = i + 1;
-            while (end < indices.size() && indices[end] - first < max_block_rows && indices[end] - indices[end - 1] <= ndlar::kReadGapTolerance + 1)
+            while (end < indices.size() && indices[end] - first < max_block_rows && indices[end] - indices[end - 1] <= ndlar_io::kReadGapTolerance + 1)
                 ++end;
 
             const size_t count = indices[end - 1] - first + 1;
@@ -380,4 +380,4 @@ private:
     std::string missing_;
 };
 
-} // namespace ndlar::hdf5
+} // namespace ndlar_io

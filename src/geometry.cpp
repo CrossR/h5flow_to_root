@@ -1,4 +1,4 @@
-#include "ndlar/geometry.hpp"
+#include "ndlar_io/geometry.hpp"
 
 #include <vector>
 
@@ -37,7 +37,7 @@ static const float NDLAR_Z_WIDTH = 95.6635971069336;
 
 } // namespace
 
-namespace ndlar
+namespace ndlar_io
 {
 
 HepEVD::DetectorGeometry get_ndlar_geometry()
@@ -55,4 +55,4 @@ HepEVD::DetectorGeometry get_ndlar_geometry()
     return HepEVD::DetectorGeometry(volumes);
 }
 
-} // namespace ndlar
+} // namespace ndlar_io

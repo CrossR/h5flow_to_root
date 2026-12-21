@@ -1,8 +1,8 @@
 #pragma once
 
-namespace ndlar
+namespace ndlar_io
 {
 
 int run_reader_app(int argc, char **argv);
 
-} // namespace ndlar
+} // namespace ndlar_io

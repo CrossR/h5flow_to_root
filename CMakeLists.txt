@@ -61,12 +61,12 @@ target_link_libraries(h5lzf PRIVATE hdf5::hdf5)
 target_compile_options(h5lzf PRIVATE -w)
 
 # The reader library, usable from other projects.
-add_library(ndlar_hdf5_reader SHARED src/interface.cpp src/hdf5/truth.cpp)
-target_link_libraries(ndlar_hdf5_reader
+add_library(ndlar_io SHARED src/interface.cpp src/hdf5/truth.cpp)
+target_link_libraries(ndlar_io
 	PRIVATE HighFive::HighFive $<BUILD_INTERFACE:h5lzf>
 	PUBLIC hdf5::hdf5
 )
-target_include_directories(ndlar_hdf5_reader
+target_include_directories(ndlar_io
 	PUBLIC
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 		$<INSTALL_INTERFACE:include>
@@ -77,10 +77,10 @@ target_include_directories(ndlar_hdf5_reader
 # The command line converter.
 add_executable(test_h5_reader
 	test_h5_reader.cxx
-	src/ndlar_reader_app.cpp
+	src/reader_app.cpp
 	src/geometry.cpp
 )
-target_link_libraries(test_h5_reader PRIVATE ndlar_hdf5_reader HepEVD)
+target_link_libraries(test_h5_reader PRIVATE ndlar_io HepEVD)
 
 if (ROOT_FOUND)
 	target_sources(test_h5_reader PRIVATE src/to_root.cpp)
@@ -95,30 +95,30 @@ endif()
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
-install(TARGETS ndlar_hdf5_reader
-    EXPORT ndlar_hdf5_readerTargets
+install(TARGETS ndlar_io
+    EXPORT ndlar_ioTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/ndlar
+install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/ndlar_io
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
-install(EXPORT ndlar_hdf5_readerTargets
-    FILE ndlar_hdf5_readerTargets.cmake
-    NAMESPACE ndlar_hdf5_reader::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ndlar_hdf5_reader
+install(EXPORT ndlar_ioTargets
+    FILE ndlar_ioTargets.cmake
+    NAMESPACE ndlar_io::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ndlar_io
 )
 
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ndlar_hdf5_readerConfig.cmake"
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ndlar_ioConfig.cmake"
     "include(CMakeFindDependencyMacro)\n"
     "find_dependency(HDF5 COMPONENTS C)\n"
-    "include(\"\${CMAKE_CURRENT_LIST_DIR}/ndlar_hdf5_readerTargets.cmake\")\n"
+    "include(\"\${CMAKE_CURRENT_LIST_DIR}/ndlar_ioTargets.cmake\")\n"
 )
 
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ndlar_hdf5_readerConfig.cmake"
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ndlar_hdf5_reader
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ndlar_ioConfig.cmake"
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ndlar_io
 )

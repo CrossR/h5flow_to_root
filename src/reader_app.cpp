@@ -7,13 +7,13 @@
 
 #include "hep_evd.h"
 
-#include "ndlar/common.hpp"
-#include "ndlar/geometry.hpp"
-#include "ndlar/interface.hpp"
-#include "ndlar/reader_app.hpp"
+#include "ndlar_io/common.hpp"
+#include "ndlar_io/geometry.hpp"
+#include "ndlar_io/interface.hpp"
+#include "ndlar_io/reader_app.hpp"
 
 #if defined(ROOT_FOUND)
-#include "ndlar/to_root.hpp"
+#include "ndlar_io/to_root.hpp"
 #endif
 
 namespace
@@ -22,7 +22,7 @@ namespace
 struct CLIArgs
 {
     std::string h5flow_file = "";
-    ndlar::hdf5::paths::HitType hit_type = ndlar::hdf5::paths::HitType::Prompt;
+    ndlar_io::paths::HitType hit_type = ndlar_io::paths::HitType::Prompt;
     bool has_mc = true;
     bool display = false;
     std::string output_path = "event_products.root";
@@ -66,11 +66,11 @@ std::optional<CLIArgs> parse_cli_args(int argc, char **argv)
             const std::string hit_type = value();
 
             if (hit_type == "prompt")
-                args.hit_type = ndlar::hdf5::paths::HitType::Prompt;
+                args.hit_type = ndlar_io::paths::HitType::Prompt;
             else if (hit_type == "merged")
-                args.hit_type = ndlar::hdf5::paths::HitType::Merged;
+                args.hit_type = ndlar_io::paths::HitType::Merged;
             else if (hit_type == "final")
-                args.hit_type = ndlar::hdf5::paths::HitType::Final;
+                args.hit_type = ndlar_io::paths::HitType::Final;
             else
                 throw std::invalid_argument("Invalid hit type: " + hit_type);
         }
@@ -103,10 +103,10 @@ std::optional<CLIArgs> parse_cli_args(int argc, char **argv)
 }
 
 // Print the truth for the first few hits that have any.
-void print_debug_matches(const ndlar::hdf5::EventProducts &ev)
+void print_debug_matches(const ndlar_io::EventProducts &ev)
 {
     int printed = 0;
-    for (size_t i = 0; i < ev.hit_truth.pdg.size() && printed < ndlar::kDebugMatchPrintLimit; ++i)
+    for (size_t i = 0; i < ev.hit_truth.pdg.size() && printed < ndlar_io::kDebugMatchPrintLimit; ++i)
     {
         // Skip hits with no matches or where the first match is segment 0
         if (ev.hit_truth.segmentID[i].empty() || ev.hit_truth.segmentID[i][0] == 0)
@@ -121,7 +121,7 @@ void print_debug_matches(const ndlar::hdf5::EventProducts &ev)
 }
 
 // Show one event in HepEVD. Blocks until the user moves on from the browser.
-void display_event(HepEVD::HepEVDServer &server, const ndlar::hdf5::EventProducts &ev)
+void display_event(HepEVD::HepEVDServer &server, const ndlar_io::EventProducts &ev)
 {
     HepEVD::Hits evd_hits;
     HepEVD::MCHits evd_mc_hits;
@@ -150,17 +150,17 @@ void display_event(HepEVD::HepEVDServer &server, const ndlar::hdf5::EventProduct
 void run(const CLIArgs &args)
 {
     // Opened first, so a bad input file fails before any output is touched.
-    const ndlar::hdf5::HDF5EventProvider provider(args.h5flow_file, args.hit_type, args.has_mc);
+    const ndlar_io::HDF5EventProvider provider(args.h5flow_file, args.hit_type, args.has_mc);
 
 #if defined(ROOT_FOUND)
-    ndlar::RootWriter root_writer(args.output_path, args.has_mc);
+    ndlar_io::RootWriter root_writer(args.output_path, args.has_mc);
 #else
     std::cerr << "Warning: built without ROOT, so no output file will be written." << std::endl;
 #endif
 
     std::unique_ptr<HepEVD::HepEVDServer> server;
     if (args.display)
-        server = std::make_unique<HepEVD::HepEVDServer>(ndlar::get_ndlar_geometry());
+        server = std::make_unique<HepEVD::HepEVDServer>(ndlar_io::get_ndlar_geometry());
 
     const size_t num_events = provider.get_num_events();
 
@@ -204,7 +204,7 @@ void run(const CLIArgs &args)
 
 } // namespace
 
-int ndlar::run_reader_app(int argc, char **argv)
+int ndlar_io::run_reader_app(int argc, char **argv)
 {
     std::optional<CLIArgs> args;
     try

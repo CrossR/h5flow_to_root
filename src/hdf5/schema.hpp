@@ -17,7 +17,7 @@
 #include <hdf5.h>
 #include <highfive/H5DataType.hpp>
 
-namespace ndlar::hdf5
+namespace ndlar_io
 {
 
 // charge/calib_<type>_hits
@@ -134,21 +134,21 @@ struct Column<std::array<T, N>>
 };
 
 } // namespace detail
-} // namespace ndlar::hdf5
+} // namespace ndlar_io
 
 #define NDLAR_COLUMN(member) \
-    HighFive::CompoundType::member_def(#member, ndlar::hdf5::detail::Column<decltype(Row::member)>::type(), offsetof(Row, member))
+    HighFive::CompoundType::member_def(#member, ndlar_io::detail::Column<decltype(Row::member)>::type(), offsetof(Row, member))
 
 #define NDLAR_TABLE(Struct, ...)                                                \
-    namespace ndlar::hdf5::detail                                               \
+    namespace ndlar_io::detail                                               \
     {                                                                           \
     inline HighFive::CompoundType describe_##Struct()                           \
     {                                                                           \
-        using Row = ndlar::hdf5::Struct;                                        \
+        using Row = ndlar_io::Struct;                                        \
         return HighFive::CompoundType({__VA_ARGS__}, sizeof(Row));              \
     }                                                                           \
     }                                                                           \
-    HIGHFIVE_REGISTER_TYPE(ndlar::hdf5::Struct, ndlar::hdf5::detail::describe_##Struct)
+    HIGHFIVE_REGISTER_TYPE(ndlar_io::Struct, ndlar_io::detail::describe_##Struct)
 
 NDLAR_TABLE(CaloHit, NDLAR_COLUMN(id), NDLAR_COLUMN(x), NDLAR_COLUMN(y), NDLAR_COLUMN(z), NDLAR_COLUMN(Q), NDLAR_COLUMN(E),
     NDLAR_COLUMN(ts_pps), NDLAR_COLUMN(io_group), NDLAR_COLUMN(io_channel), NDLAR_COLUMN(chip_id), NDLAR_COLUMN(channel_id))

@@ -3,12 +3,12 @@
 #include <memory>
 #include <string>
 
-#include "ndlar/hdf5/types.hpp"
+#include "ndlar_io/types.hpp"
 
 class TFile;
 class TTree;
 
-namespace ndlar
+namespace ndlar_io
 {
 
 // Writes events to a ROOT file, in the format LArRecoND expects.
@@ -20,7 +20,7 @@ public:
 
     // Add one event to the tree. The event is moved from, so use std::move if
     // it is still needed afterwards.
-    void Fill(hdf5::EventProducts ev, int run, int subrun);
+    void Fill(EventProducts ev, int run, int subrun);
 
     // Write the tree to disk.
     void Write();
@@ -30,8 +30,8 @@ private:
     TTree *tree_ = nullptr; // Owned by file_.
 
     // The branches point at these.
-    hdf5::EventProducts ev_;
+    EventProducts ev_;
     int run_ = 0, subrun_ = 0, nhits_ = 0;
 };
 
-} // namespace ndlar
+} // namespace ndlar_io

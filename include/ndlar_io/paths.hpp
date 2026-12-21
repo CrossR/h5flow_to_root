@@ -20,7 +20,7 @@
 
 #include <string>
 
-namespace ndlar::hdf5::paths
+namespace ndlar_io::paths
 {
 
 enum class HitType
@@ -124,4 +124,4 @@ inline Layout make_layout(HitType type)
     return layout;
 }
 
-} // namespace ndlar::hdf5::paths
+} // namespace ndlar_io::paths

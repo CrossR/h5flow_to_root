@@ -4,9 +4,9 @@
 #include <TFile.h>
 #include <TTree.h>
 
-#include "ndlar/to_root.hpp"
+#include "ndlar_io/to_root.hpp"
 
-namespace ndlar
+namespace ndlar_io
 {
 
 RootWriter::RootWriter(const std::string &output_filename, bool has_mc)
@@ -89,7 +89,7 @@ RootWriter::RootWriter(const std::string &output_filename, bool has_mc)
 
 RootWriter::~RootWriter() = default;
 
-void RootWriter::Fill(hdf5::EventProducts ev, int run, int subrun)
+void RootWriter::Fill(EventProducts ev, int run, int subrun)
 {
     ev_ = std::move(ev);
     run_ = run;
@@ -104,4 +104,4 @@ void RootWriter::Write()
     tree_->Write();
 }
 
-} // namespace ndlar
+} // namespace ndlar_io

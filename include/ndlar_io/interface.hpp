@@ -3,10 +3,10 @@
 #include <memory>
 #include <string>
 
-#include "ndlar/hdf5/paths.hpp"
-#include "ndlar/hdf5/types.hpp"
+#include "ndlar_io/paths.hpp"
+#include "ndlar_io/types.hpp"
 
-namespace ndlar::hdf5
+namespace ndlar_io
 {
 
 // Reads events from an h5flow file, one at a time.
@@ -29,4 +29,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace ndlar::hdf5
+} // namespace ndlar_io

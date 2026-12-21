@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace ndlar
+namespace ndlar_io
 {
 // Number of hits to print out debug information for when printing out event products.
 static constexpr int kDebugMatchPrintLimit = 3;
@@ -24,4 +24,4 @@ static constexpr float kMeVToGeV = 1.0e-3f;
 // than starting a new read.
 static constexpr size_t kReadGapTolerance = 256;
 
-} // namespace ndlar
+} // namespace ndlar_io

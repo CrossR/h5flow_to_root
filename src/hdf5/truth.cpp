@@ -2,9 +2,9 @@
 
 #include <algorithm>
 
-#include "ndlar/common.hpp"
+#include "ndlar_io/common.hpp"
 
-namespace ndlar::hdf5
+namespace ndlar_io
 {
 
 namespace
@@ -43,10 +43,10 @@ void append_trajectories(const std::vector<Trajectory> &rows, EventProducts &out
         out.particles.id.push_back(row.file_traj_id);
         out.particles.idLocal.push_back(row.traj_id);
         out.particles.pdg.push_back(row.pdg_id);
-        out.particles.energy.push_back(row.E_start * ndlar::kMeVToGeV);
-        out.particles.px.push_back(row.pxyz_start[0] * ndlar::kMeVToGeV);
-        out.particles.py.push_back(row.pxyz_start[1] * ndlar::kMeVToGeV);
-        out.particles.pz.push_back(row.pxyz_start[2] * ndlar::kMeVToGeV);
+        out.particles.energy.push_back(row.E_start * ndlar_io::kMeVToGeV);
+        out.particles.px.push_back(row.pxyz_start[0] * ndlar_io::kMeVToGeV);
+        out.particles.py.push_back(row.pxyz_start[1] * ndlar_io::kMeVToGeV);
+        out.particles.pz.push_back(row.pxyz_start[2] * ndlar_io::kMeVToGeV);
         out.particles.nuid.push_back(static_cast<int64_t>(row.vertex_id));
         out.particles.mother.push_back(row.parent_id);
     }
@@ -57,11 +57,11 @@ void append_interactions(const std::vector<Interaction> &rows, EventProducts &ou
     for (const Interaction &row : rows)
     {
         out.interactions.id.push_back(static_cast<int64_t>(row.vertex_id));
-        out.interactions.energy.push_back(row.Enu * ndlar::kMeVToGeV);
+        out.interactions.energy.push_back(row.Enu * ndlar_io::kMeVToGeV);
         out.interactions.pdg.push_back(row.nu_pdg);
-        out.interactions.px.push_back(row.nu_4mom[0] * ndlar::kMeVToGeV);
-        out.interactions.py.push_back(row.nu_4mom[1] * ndlar::kMeVToGeV);
-        out.interactions.pz.push_back(row.nu_4mom[2] * ndlar::kMeVToGeV);
+        out.interactions.px.push_back(row.nu_4mom[0] * ndlar_io::kMeVToGeV);
+        out.interactions.py.push_back(row.nu_4mom[1] * ndlar_io::kMeVToGeV);
+        out.interactions.pz.push_back(row.nu_4mom[2] * ndlar_io::kMeVToGeV);
         out.interactions.vtxx.push_back(row.x_vert);
         out.interactions.vtxy.push_back(row.y_vert);
         out.interactions.vtxz.push_back(row.z_vert);
@@ -195,7 +195,7 @@ void TruthReader::read(size_t event_index, const std::vector<uint32_t> &hit_rows
     // Every hit gets an entry, even if it ends up empty.
     out.hit_truth.resize(hits.size());
 
-    if (hits.size() < ndlar::kMinHitsForTruth)
+    if (hits.size() < ndlar_io::kMinHitsForTruth)
         return;
 
     std::vector<uint32_t> prompt_hits;
@@ -214,4 +214,4 @@ void TruthReader::read(size_t event_index, const std::vector<uint32_t> &hit_rows
     append_interactions(read_spill(interactions_, interaction_rows_, out.info.spill_id), out);
 }
 
-} // namespace ndlar::hdf5
+} // namespace ndlar_io

@@ -1,4 +1,4 @@
-#include "ndlar/interface.hpp"
+#include "ndlar_io/interface.hpp"
 
 #include <algorithm>
 #include <climits>
@@ -11,7 +11,7 @@
 #include "hdf5/truth.hpp"
 #include "lzf_filter.h"
 
-namespace ndlar::hdf5
+namespace ndlar_io
 {
 
 namespace
@@ -94,7 +94,7 @@ struct HDF5EventProvider::Impl
     int32_t find_trigger_id(size_t event_index) const
     {
         if (!event_to_ext_trigs)
-            return ndlar::kInvalidTrigger;
+            return ndlar_io::kInvalidTrigger;
 
         std::vector<int32_t> io_groups;
         for (const uint32_t row : event_to_ext_trigs->load(event_index, event_index).all(event_index))
@@ -102,16 +102,16 @@ struct HDF5EventProvider::Impl
                 io_groups.push_back(ext_trigs[row].iogroup);
 
         if (std::all_of(io_groups.begin(), io_groups.end(), [](int32_t group) { return group == 0; }))
-            return ndlar::kInvalidTrigger;
+            return ndlar_io::kInvalidTrigger;
 
-        const bool has_priority_group = std::find(io_groups.begin(), io_groups.end(), ndlar::kPriorityTriggerIoGroup) != io_groups.end();
-        return has_priority_group ? ndlar::kPriorityTriggerIoGroup : io_groups.front();
+        const bool has_priority_group = std::find(io_groups.begin(), io_groups.end(), ndlar_io::kPriorityTriggerIoGroup) != io_groups.end();
+        return has_priority_group ? ndlar_io::kPriorityTriggerIoGroup : io_groups.front();
     }
 
     // Untriggered events can have timestamps too large to store.
     static bool has_storable_timestamp(const EventProducts &out, const EventRow &event)
     {
-        return out.info.trigger_id != ndlar::kInvalidTrigger || event.ts_start <= INT32_MAX;
+        return out.info.trigger_id != ndlar_io::kInvalidTrigger || event.ts_start <= INT32_MAX;
     }
 
     // The ID, timestamps and trigger of an event. Timestamps that can't be
@@ -175,4 +175,4 @@ EventProducts HDF5EventProvider::get_event(size_t event_index) const
     return out;
 }
 
-} // namespace ndlar::hdf5
+} // namespace ndlar_io

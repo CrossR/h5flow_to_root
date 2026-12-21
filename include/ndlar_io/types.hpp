@@ -4,22 +4,22 @@
 #include <cstdint>
 #include <vector>
 
-#include "ndlar/common.hpp"
+#include "ndlar_io/common.hpp"
 
-namespace ndlar::hdf5
+namespace ndlar_io
 {
 
 // Event info.
 struct EventInfo
 {
     int32_t event_id = 0;
-    int32_t trigger_id = ndlar::kInvalidTrigger;
+    int32_t trigger_id = ndlar_io::kInvalidTrigger;
     // Simulated spill this event came from, or -1 if unknown (always -1 for data).
     int64_t spill_id = -1;
-    int32_t event_start_t = ndlar::kUnknownTime;
-    int32_t event_end_t = ndlar::kUnknownTime;
-    int32_t unix_ts = ndlar::kUnknownTime;
-    int32_t unix_ts_usec = ndlar::kUnknownTime;
+    int32_t event_start_t = ndlar_io::kUnknownTime;
+    int32_t event_end_t = ndlar_io::kUnknownTime;
+    int32_t unix_ts = ndlar_io::kUnknownTime;
+    int32_t unix_ts_usec = ndlar_io::kUnknownTime;
 };
 
 // Hits: one entry per hit.
@@ -111,4 +111,4 @@ struct EventProducts
     Interactions interactions;
 };
 
-} // namespace ndlar::hdf5
+} // namespace ndlar_io

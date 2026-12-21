@@ -1,74 +1,56 @@
 #pragma once
 
-// Converting rows of the MC truth tables into the output format.
+// Reading the MC truth: which true particles made each hit, and the true
+// particles and neutrino interactions of the simulated spill.
 
+#include <cstdint>
+#include <unordered_map>
 #include <vector>
 
+#include <highfive/H5File.hpp>
+
+#include "hdf5/readers.hpp"
 #include "hdf5/schema.hpp"
-#include "ndlar/common.hpp"
+#include "ndlar/hdf5/paths.hpp"
 #include "ndlar/hdf5/types.hpp"
 
 namespace ndlar::hdf5
 {
 
-// Convert interaction flags into the mode encoding expected by output consumers.
-inline int32_t interaction_mode(const Interaction &interaction)
+class TruthReader
 {
-    // Order matters: later flags take priority.
-    int32_t mode = 1000;
-    if (interaction.isQES)
-        mode = 0;
-    if (interaction.isRES)
-        mode = 1;
-    if (interaction.isDIS)
-        mode = 2;
-    if (interaction.isCOH)
-        mode = 3;
-    if (interaction.isCOH && interaction.isQES)
-        mode = 4;
-    if (interaction.isMEC)
-        mode = 10;
-    return mode;
-}
+public:
+    TruthReader(const HighFive::File &file, const paths::Layout &layout, paths::HitType hit_type);
 
-inline void append_trajectories(const std::vector<Trajectory> &rows, EventProducts &out)
-{
-    for (const Trajectory &row : rows)
-    {
-        out.mcp_startx.push_back(row.xyz_start[0]);
-        out.mcp_starty.push_back(row.xyz_start[1]);
-        out.mcp_startz.push_back(row.xyz_start[2]);
-        out.mcp_endx.push_back(row.xyz_end[0]);
-        out.mcp_endy.push_back(row.xyz_end[1]);
-        out.mcp_endz.push_back(row.xyz_end[2]);
-        out.mcp_id.push_back(row.file_traj_id);
-        out.mcp_idLocal.push_back(row.traj_id);
-        out.mcp_pdg.push_back(row.pdg_id);
-        out.mcp_energy.push_back(row.E_start * ndlar::kMeVToGeV);
-        out.mcp_px.push_back(row.pxyz_start[0] * ndlar::kMeVToGeV);
-        out.mcp_py.push_back(row.pxyz_start[1] * ndlar::kMeVToGeV);
-        out.mcp_pz.push_back(row.pxyz_start[2] * ndlar::kMeVToGeV);
-        out.mcp_nuid.push_back(static_cast<int64_t>(row.vertex_id));
-        out.mcp_mother.push_back(row.parent_id);
-    }
-}
+    // Fills in the spill ID, the truth of each hit, and the true particles and
+    // interactions of the spill. `hit_rows` are the rows of `hits` in the hit
+    // table. If the spill can't be found, the spill ID is left as -1 and
+    // nothing else is filled.
+    void read(size_t event_index, const std::vector<uint32_t> &hit_rows, const std::vector<CaloHit> &hits, EventProducts &out) const;
 
-inline void append_interactions(const std::vector<Interaction> &rows, EventProducts &out)
-{
-    for (const Interaction &row : rows)
-    {
-        out.nuID.push_back(static_cast<int64_t>(row.vertex_id));
-        out.nue.push_back(row.Enu * ndlar::kMeVToGeV);
-        out.nuPDG.push_back(row.nu_pdg);
-        out.nupx.push_back(row.nu_4mom[0] * ndlar::kMeVToGeV);
-        out.nupy.push_back(row.nu_4mom[1] * ndlar::kMeVToGeV);
-        out.nupz.push_back(row.nu_4mom[2] * ndlar::kMeVToGeV);
-        out.nuvtxx.push_back(row.x_vert);
-        out.nuvtxy.push_back(row.y_vert);
-        out.nuvtxz.push_back(row.z_vert);
-        out.ccnc.push_back(row.isCC ? 0 : 1);
-        out.mode.push_back(interaction_mode(row));
-    }
-}
+private:
+    // The spill of an event, found by following hits -> packets -> true segments.
+    std::optional<int64_t> find_spill_id(const std::vector<uint32_t> &prompt_hits) const;
+
+    // Fill in which true segments contributed to each hit.
+    void add_hit_truth(const std::vector<CaloHit> &hits, EventProducts &out) const;
+
+    paths::HitType hit_type_;
+
+    BacktrackTable backtrack_;
+    Table<TrueSegment> segments_;
+    Table<Trajectory> trajectories_;
+    Table<Interaction> interactions_;
+
+    LinkReader hit_to_backtrack_;
+    LinkReader event_to_prompt_hits_;
+    LinkReader prompt_hit_to_packet_;
+    LinkReader packet_to_segment_;
+
+    // Which rows of each table belong to each spill.
+    std::unordered_map<int64_t, std::vector<size_t>> segment_rows_;
+    std::unordered_map<int64_t, std::vector<size_t>> trajectory_rows_;
+    std::unordered_map<int64_t, std::vector<size_t>> interaction_rows_;
+};
 
 } // namespace ndlar::hdf5

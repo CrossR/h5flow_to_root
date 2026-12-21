@@ -61,7 +61,7 @@ target_link_libraries(h5lzf PRIVATE hdf5::hdf5)
 target_compile_options(h5lzf PRIVATE -w)
 
 # The reader library, usable from other projects.
-add_library(ndlar_hdf5_reader SHARED src/interface.cpp)
+add_library(ndlar_hdf5_reader SHARED src/interface.cpp src/hdf5/truth.cpp)
 target_link_libraries(ndlar_hdf5_reader
 	PRIVATE HighFive::HighFive $<BUILD_INTERFACE:h5lzf>
 	PUBLIC hdf5::hdf5

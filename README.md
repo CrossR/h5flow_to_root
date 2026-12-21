@@ -121,7 +121,7 @@ h5ls -v file.hdf5/charge/calib_prompt_hits/data   # the columns of one table
 | Where something is found in the input file | [paths.hpp](include/ndlar/hdf5/paths.hpp) |
 | Which columns are read from a table | [schema.hpp](src/hdf5/schema.hpp) |
 | How an event is put together | [interface.cpp](src/interface.cpp) |
-| How MC truth values are converted | [truth.hpp](src/hdf5/truth.hpp) |
+| How MC truth is read and converted | [truth.cpp](src/hdf5/truth.cpp) |
 | What ends up in the ROOT file | [to_root.cpp](src/to_root.cpp) |
 | Command line options | [ndlar_reader_app.cpp](src/ndlar_reader_app.cpp) |
 
@@ -132,7 +132,7 @@ For example, to add a new column from the true particles to the output:
 
 1. Add it to `Trajectory` in `schema.hpp`, and to its `NDLAR_TABLE` list.
 2. Add a vector for it to `EventProducts` in [types.hpp](include/ndlar/hdf5/types.hpp).
-3. Fill that vector in `append_trajectories` in `truth.hpp`.
+3. Fill that vector in `append_trajectories` in `truth.cpp`.
 4. Add a `tree_->Branch(...)` line in `to_root.cpp`.
 
 ## Checking the output

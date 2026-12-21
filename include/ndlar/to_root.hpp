@@ -18,8 +18,9 @@ public:
     RootWriter(const std::string &output_filename, bool has_mc);
     ~RootWriter();
 
-    // Add one event to the tree.
-    void Fill(const hdf5::EventProducts &ev, int run, int subrun);
+    // Add one event to the tree. The event is moved from, so use std::move if
+    // it is still needed afterwards.
+    void Fill(hdf5::EventProducts ev, int run, int subrun);
 
     // Write the tree to disk.
     void Write();

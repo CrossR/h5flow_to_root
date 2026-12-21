@@ -3,6 +3,7 @@
 #include <memory>
 #include <optional>
 #include <stdexcept>
+#include <utility>
 
 #include "hep_evd.h"
 
@@ -174,12 +175,7 @@ void run(const CLIArgs &args)
 
     for (size_t i = 0; i < num_events; ++i)
     {
-        const auto ev = provider.get_event(i);
-
-#if defined(ROOT_FOUND)
-        // The input files don't have run or subrun numbers.
-        root_writer.Fill(ev, 0, 0);
-#endif
+        auto ev = provider.get_event(i);
 
         if (i % info_interval == 0)
         {
@@ -192,6 +188,12 @@ void run(const CLIArgs &args)
 
         if (server)
             display_event(*server, ev);
+
+#if defined(ROOT_FOUND)
+        // The input files don't have run or subrun numbers. The event is moved
+        // into the writer, so this has to be the last use of it.
+        root_writer.Fill(std::move(ev), 0, 0);
+#endif
     }
 
 #if defined(ROOT_FOUND)

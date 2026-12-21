@@ -1,4 +1,5 @@
 #include <stdexcept>
+#include <utility>
 
 #include <TFile.h>
 #include <TTree.h>
@@ -88,12 +89,12 @@ RootWriter::RootWriter(const std::string &output_filename, bool has_mc)
 
 RootWriter::~RootWriter() = default;
 
-void RootWriter::Fill(const hdf5::EventProducts &ev, int run, int subrun)
+void RootWriter::Fill(hdf5::EventProducts ev, int run, int subrun)
 {
-    ev_ = ev;
+    ev_ = std::move(ev);
     run_ = run;
     subrun_ = subrun;
-    nhits_ = static_cast<int>(ev.hits.size());
+    nhits_ = static_cast<int>(ev_.hits.size());
     tree_->Fill();
 }
 

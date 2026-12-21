@@ -105,13 +105,13 @@ std::optional<CLIArgs> parse_cli_args(int argc, char **argv)
 void print_debug_matches(const ndlar::hdf5::EventProducts &ev)
 {
     int printed = 0;
-    for (size_t i = 0; i < ev.hit_pdg.size() && printed < ndlar::kDebugMatchPrintLimit; ++i)
+    for (size_t i = 0; i < ev.hit_truth.pdg.size() && printed < ndlar::kDebugMatchPrintLimit; ++i)
     {
         // Skip hits with no matches or where the first match is segment 0
-        if (ev.hit_segmentID[i].empty() || ev.hit_segmentID[i][0] == 0)
+        if (ev.hit_truth.segmentID[i].empty() || ev.hit_truth.segmentID[i][0] == 0)
             continue;
 
-        std::cout << "  Hit " << i << " -> PDG: " << ev.hit_pdg[i][0] << ", frac: " << ev.hit_packetFrac[i][0] << "\n";
+        std::cout << "  Hit " << i << " -> PDG: " << ev.hit_truth.pdg[i][0] << ", frac: " << ev.hit_truth.packetFrac[i][0] << "\n";
         ++printed;
     }
 
@@ -125,19 +125,19 @@ void display_event(HepEVD::HepEVDServer &server, const ndlar::hdf5::EventProduct
     HepEVD::Hits evd_hits;
     HepEVD::MCHits evd_mc_hits;
 
-    for (size_t i = 0; i < ev.hit_x.size(); ++i)
+    for (size_t i = 0; i < ev.hits.size(); ++i)
     {
-        const HepEVD::Position position({ev.hit_x[i], ev.hit_y[i], ev.hit_z[i]});
-        evd_hits.emplace_back(HepEVD::Hit(position, ev.hit_E[i]));
+        const HepEVD::Position position({ev.hits.x[i], ev.hits.y[i], ev.hits.z[i]});
+        evd_hits.emplace_back(HepEVD::Hit(position, ev.hits.E[i]));
 
         // Data has no truth, and some MC hits have no matches.
-        if (i >= ev.hit_packetFrac.size() || ev.hit_packetFrac[i].empty())
+        if (i >= ev.hit_truth.packetFrac.size() || ev.hit_truth.packetFrac[i].empty())
             continue;
 
         // Colour the hit by whatever contributed the most to it.
-        const auto &fractions = ev.hit_packetFrac[i];
+        const auto &fractions = ev.hit_truth.packetFrac[i];
         const size_t best = std::max_element(fractions.begin(), fractions.end()) - fractions.begin();
-        evd_mc_hits.push_back(HepEVD::MCHit(position, ev.hit_pdg[i][best], ev.hit_E[i]));
+        evd_mc_hits.push_back(HepEVD::MCHit(position, ev.hit_truth.pdg[i][best], ev.hits.E[i]));
     }
 
     server.addHits(evd_hits);
@@ -186,8 +186,8 @@ void run(const CLIArgs &args)
             if (args.has_mc)
                 print_debug_matches(ev);
 
-            std::cout << "Event " << i << ": trigger=" << ev.trigger_id << ", hits=" << ev.hit_x.size() << ", spill=" << ev.spill_id
-                      << ", traj=" << ev.mcp_id.size() << ", nu_vtx=" << ev.nuID.size() << std::endl;
+            std::cout << "Event " << i << ": trigger=" << ev.info.trigger_id << ", hits=" << ev.hits.size() << ", spill=" << ev.info.spill_id
+                      << ", traj=" << ev.particles.id.size() << ", nu_vtx=" << ev.interactions.id.size() << std::endl;
         }
 
         if (server)

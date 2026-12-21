@@ -34,21 +34,21 @@ void append_trajectories(const std::vector<Trajectory> &rows, EventProducts &out
 {
     for (const Trajectory &row : rows)
     {
-        out.mcp_startx.push_back(row.xyz_start[0]);
-        out.mcp_starty.push_back(row.xyz_start[1]);
-        out.mcp_startz.push_back(row.xyz_start[2]);
-        out.mcp_endx.push_back(row.xyz_end[0]);
-        out.mcp_endy.push_back(row.xyz_end[1]);
-        out.mcp_endz.push_back(row.xyz_end[2]);
-        out.mcp_id.push_back(row.file_traj_id);
-        out.mcp_idLocal.push_back(row.traj_id);
-        out.mcp_pdg.push_back(row.pdg_id);
-        out.mcp_energy.push_back(row.E_start * ndlar::kMeVToGeV);
-        out.mcp_px.push_back(row.pxyz_start[0] * ndlar::kMeVToGeV);
-        out.mcp_py.push_back(row.pxyz_start[1] * ndlar::kMeVToGeV);
-        out.mcp_pz.push_back(row.pxyz_start[2] * ndlar::kMeVToGeV);
-        out.mcp_nuid.push_back(static_cast<int64_t>(row.vertex_id));
-        out.mcp_mother.push_back(row.parent_id);
+        out.particles.startx.push_back(row.xyz_start[0]);
+        out.particles.starty.push_back(row.xyz_start[1]);
+        out.particles.startz.push_back(row.xyz_start[2]);
+        out.particles.endx.push_back(row.xyz_end[0]);
+        out.particles.endy.push_back(row.xyz_end[1]);
+        out.particles.endz.push_back(row.xyz_end[2]);
+        out.particles.id.push_back(row.file_traj_id);
+        out.particles.idLocal.push_back(row.traj_id);
+        out.particles.pdg.push_back(row.pdg_id);
+        out.particles.energy.push_back(row.E_start * ndlar::kMeVToGeV);
+        out.particles.px.push_back(row.pxyz_start[0] * ndlar::kMeVToGeV);
+        out.particles.py.push_back(row.pxyz_start[1] * ndlar::kMeVToGeV);
+        out.particles.pz.push_back(row.pxyz_start[2] * ndlar::kMeVToGeV);
+        out.particles.nuid.push_back(static_cast<int64_t>(row.vertex_id));
+        out.particles.mother.push_back(row.parent_id);
     }
 }
 
@@ -56,17 +56,17 @@ void append_interactions(const std::vector<Interaction> &rows, EventProducts &ou
 {
     for (const Interaction &row : rows)
     {
-        out.nuID.push_back(static_cast<int64_t>(row.vertex_id));
-        out.nue.push_back(row.Enu * ndlar::kMeVToGeV);
-        out.nuPDG.push_back(row.nu_pdg);
-        out.nupx.push_back(row.nu_4mom[0] * ndlar::kMeVToGeV);
-        out.nupy.push_back(row.nu_4mom[1] * ndlar::kMeVToGeV);
-        out.nupz.push_back(row.nu_4mom[2] * ndlar::kMeVToGeV);
-        out.nuvtxx.push_back(row.x_vert);
-        out.nuvtxy.push_back(row.y_vert);
-        out.nuvtxz.push_back(row.z_vert);
-        out.ccnc.push_back(row.isCC ? 0 : 1);
-        out.mode.push_back(interaction_mode(row));
+        out.interactions.id.push_back(static_cast<int64_t>(row.vertex_id));
+        out.interactions.energy.push_back(row.Enu * ndlar::kMeVToGeV);
+        out.interactions.pdg.push_back(row.nu_pdg);
+        out.interactions.px.push_back(row.nu_4mom[0] * ndlar::kMeVToGeV);
+        out.interactions.py.push_back(row.nu_4mom[1] * ndlar::kMeVToGeV);
+        out.interactions.pz.push_back(row.nu_4mom[2] * ndlar::kMeVToGeV);
+        out.interactions.vtxx.push_back(row.x_vert);
+        out.interactions.vtxy.push_back(row.y_vert);
+        out.interactions.vtxz.push_back(row.z_vert);
+        out.interactions.ccnc.push_back(row.isCC ? 0 : 1);
+        out.interactions.mode.push_back(interaction_mode(row));
     }
 }
 
@@ -139,7 +139,7 @@ std::optional<int64_t> TruthReader::find_spill_id(const std::vector<uint32_t> &p
 void TruthReader::add_hit_truth(const std::vector<CaloHit> &hits, EventProducts &out) const
 {
     std::unordered_map<uint32_t, TrueSegment> segments_by_id;
-    for (const TrueSegment &segment : read_spill(segments_, segment_rows_, out.spill_id))
+    for (const TrueSegment &segment : read_spill(segments_, segment_rows_, out.info.spill_id))
         segments_by_id.emplace(segment.segment_id, segment);
 
     std::vector<uint32_t> hit_ids;
@@ -180,12 +180,12 @@ void TruthReader::add_hit_truth(const std::vector<CaloHit> &hits, EventProducts 
             if (found != segments_by_id.end())
                 segment = found->second;
 
-            out.hit_packetFrac[i].push_back(static_cast<float>(contribution.fraction));
-            out.hit_pdg[i].push_back(segment.pdg_id);
-            out.hit_segmentID[i].push_back(segment.segment_id);
-            out.hit_particleID[i].push_back(segment.file_traj_id);
-            out.hit_particleIDLocal[i].push_back(segment.traj_id);
-            out.hit_vertexID[i].push_back(static_cast<int64_t>(segment.vertex_id));
+            out.hit_truth.packetFrac[i].push_back(static_cast<float>(contribution.fraction));
+            out.hit_truth.pdg[i].push_back(segment.pdg_id);
+            out.hit_truth.segmentID[i].push_back(segment.segment_id);
+            out.hit_truth.particleID[i].push_back(segment.file_traj_id);
+            out.hit_truth.particleIDLocal[i].push_back(segment.traj_id);
+            out.hit_truth.vertexID[i].push_back(static_cast<int64_t>(segment.vertex_id));
         }
     }
 }
@@ -193,12 +193,7 @@ void TruthReader::add_hit_truth(const std::vector<CaloHit> &hits, EventProducts 
 void TruthReader::read(size_t event_index, const std::vector<uint32_t> &hit_rows, const std::vector<CaloHit> &hits, EventProducts &out) const
 {
     // Every hit gets an entry, even if it ends up empty.
-    out.hit_packetFrac.resize(hits.size());
-    out.hit_pdg.resize(hits.size());
-    out.hit_segmentID.resize(hits.size());
-    out.hit_particleID.resize(hits.size());
-    out.hit_particleIDLocal.resize(hits.size());
-    out.hit_vertexID.resize(hits.size());
+    out.hit_truth.resize(hits.size());
 
     // Events with fewer than two hits are given no truth, matching the original
     // Python conversion.
@@ -214,11 +209,11 @@ void TruthReader::read(size_t event_index, const std::vector<uint32_t> &hit_rows
     const std::optional<int64_t> spill_id = find_spill_id(prompt_hits);
     if (!spill_id)
         return;
-    out.spill_id = *spill_id;
+    out.info.spill_id = *spill_id;
 
     add_hit_truth(hits, out);
-    append_trajectories(read_spill(trajectories_, trajectory_rows_, out.spill_id), out);
-    append_interactions(read_spill(interactions_, interaction_rows_, out.spill_id), out);
+    append_trajectories(read_spill(trajectories_, trajectory_rows_, out.info.spill_id), out);
+    append_interactions(read_spill(interactions_, interaction_rows_, out.info.spill_id), out);
 }
 
 } // namespace ndlar::hdf5

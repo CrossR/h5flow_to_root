@@ -53,16 +53,16 @@ void add_hits(const std::vector<CaloHit> &hits, EventProducts &out)
 {
     for (const CaloHit &hit : hits)
     {
-        out.hit_x.push_back(hit.x);
-        out.hit_y.push_back(hit.y);
-        out.hit_z.push_back(hit.z);
-        out.hit_charge.push_back(hit.Q);
-        out.hit_E.push_back(hit.E);
-        out.hit_ts.push_back(hit.ts_pps);
-        out.hit_io_group.push_back(hit.io_group);
-        out.hit_io_channel.push_back(hit.io_channel);
-        out.hit_chip_id.push_back(hit.chip_id);
-        out.hit_channel_id.push_back(hit.channel_id);
+        out.hits.x.push_back(hit.x);
+        out.hits.y.push_back(hit.y);
+        out.hits.z.push_back(hit.z);
+        out.hits.charge.push_back(hit.Q);
+        out.hits.E.push_back(hit.E);
+        out.hits.ts.push_back(hit.ts_pps);
+        out.hits.io_group.push_back(hit.io_group);
+        out.hits.io_channel.push_back(hit.io_channel);
+        out.hits.chip_id.push_back(hit.chip_id);
+        out.hits.channel_id.push_back(hit.channel_id);
     }
 }
 
@@ -112,17 +112,17 @@ struct HDF5EventProvider::Impl
     {
         const EventRow &event = events[event_index];
 
-        out.event_id = static_cast<int32_t>(event.id);
-        out.trigger_id = find_trigger_id(event_index);
+        out.info.event_id = static_cast<int32_t>(event.id);
+        out.info.trigger_id = find_trigger_id(event_index);
 
         // Untriggered events can have timestamps too large to store, which are left
         // as unknown.
-        if (out.trigger_id != ndlar::kInvalidTrigger || event.ts_start <= INT32_MAX)
+        if (out.info.trigger_id != ndlar::kInvalidTrigger || event.ts_start <= INT32_MAX)
         {
-            out.event_start_t = static_cast<int32_t>(event.ts_start);
-            out.event_end_t = static_cast<int32_t>(event.ts_end);
-            out.unix_ts = static_cast<int32_t>(event.unix_ts);
-            out.unix_ts_usec = static_cast<int32_t>(event.unix_ts_usec);
+            out.info.event_start_t = static_cast<int32_t>(event.ts_start);
+            out.info.event_end_t = static_cast<int32_t>(event.ts_end);
+            out.info.unix_ts = static_cast<int32_t>(event.unix_ts);
+            out.info.unix_ts_usec = static_cast<int32_t>(event.unix_ts_usec);
         }
     }
 

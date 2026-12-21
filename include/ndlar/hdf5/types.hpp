@@ -9,11 +9,9 @@
 namespace ndlar::hdf5
 {
 
-// Everything read for one event. The names mostly match the branches of the
-// output ROOT tree. Energies and momenta are in GeV, positions in cm.
-struct EventProducts
+// Event info.
+struct EventInfo
 {
-    // Event info
     int32_t event_id = 0;
     int32_t trigger_id = ndlar::kInvalidTrigger;
     // Simulated spill this event came from, or -1 if unknown (always -1 for data).
@@ -22,57 +20,95 @@ struct EventProducts
     int32_t event_end_t = ndlar::kUnknownTime;
     int32_t unix_ts = ndlar::kUnknownTime;
     int32_t unix_ts_usec = ndlar::kUnknownTime;
+};
 
-    // Hits: one entry per hit.
-    std::vector<float> hit_x;
-    std::vector<float> hit_y;
-    std::vector<float> hit_z;
-    std::vector<float> hit_charge;
-    std::vector<float> hit_E;
-    std::vector<float> hit_ts;
-    std::vector<uint8_t> hit_io_group;
-    std::vector<uint8_t> hit_io_channel;
-    std::vector<uint8_t> hit_chip_id;
-    std::vector<uint8_t> hit_channel_id;
+// Hits: one entry per hit.
+struct Hits
+{
+    std::vector<float> x;
+    std::vector<float> y;
+    std::vector<float> z;
+    std::vector<float> charge;
+    std::vector<float> E;
+    std::vector<float> ts;
+    std::vector<uint8_t> io_group;
+    std::vector<uint8_t> io_channel;
+    std::vector<uint8_t> chip_id;
+    std::vector<uint8_t> channel_id;
 
-    // Hit truth (MC only): one entry per hit, each holding one value per true
-    // segment that contributed to that hit.
-    std::vector<std::vector<float>> hit_packetFrac;
-    std::vector<std::vector<int32_t>> hit_pdg;
-    std::vector<std::vector<int64_t>> hit_segmentID;
-    std::vector<std::vector<int64_t>> hit_particleID;
-    std::vector<std::vector<int64_t>> hit_particleIDLocal;
-    std::vector<std::vector<int64_t>> hit_vertexID;
+    size_t size() const
+    {
+        return x.size();
+    }
+};
 
-    // True particles (MC only): one entry per particle in the spill.
-    std::vector<float> mcp_startx;
-    std::vector<float> mcp_starty;
-    std::vector<float> mcp_startz;
-    std::vector<float> mcp_endx;
-    std::vector<float> mcp_endy;
-    std::vector<float> mcp_endz;
-    std::vector<int64_t> mcp_id;
-    std::vector<int64_t> mcp_idLocal;
-    std::vector<int32_t> mcp_pdg;
-    std::vector<float> mcp_energy;
-    std::vector<float> mcp_px;
-    std::vector<float> mcp_py;
-    std::vector<float> mcp_pz;
-    std::vector<int64_t> mcp_nuid;
-    std::vector<int64_t> mcp_mother;
+// Hit truth (MC only): one entry per hit, each holding one value per true
+// segment that contributed to that hit.
+struct HitTruth
+{
+    std::vector<std::vector<float>> packetFrac;
+    std::vector<std::vector<int32_t>> pdg;
+    std::vector<std::vector<int64_t>> segmentID;
+    std::vector<std::vector<int64_t>> particleID;
+    std::vector<std::vector<int64_t>> particleIDLocal;
+    std::vector<std::vector<int64_t>> vertexID;
 
-    // True neutrino interactions (MC only): one entry per interaction in the spill.
-    std::vector<int64_t> nuID;
-    std::vector<float> nue;
-    std::vector<int32_t> nuPDG;
-    std::vector<float> nupx;
-    std::vector<float> nupy;
-    std::vector<float> nupz;
-    std::vector<float> nuvtxx;
-    std::vector<float> nuvtxy;
-    std::vector<float> nuvtxz;
+    // Give each of n hits an empty entry.
+    void resize(size_t n)
+    {
+        packetFrac.resize(n);
+        pdg.resize(n);
+        segmentID.resize(n);
+        particleID.resize(n);
+        particleIDLocal.resize(n);
+        vertexID.resize(n);
+    }
+};
+
+// True particles (MC only): one entry per particle in the spill.
+struct Particles
+{
+    std::vector<float> startx;
+    std::vector<float> starty;
+    std::vector<float> startz;
+    std::vector<float> endx;
+    std::vector<float> endy;
+    std::vector<float> endz;
+    std::vector<int64_t> id;
+    std::vector<int64_t> idLocal;
+    std::vector<int32_t> pdg;
+    std::vector<float> energy;
+    std::vector<float> px;
+    std::vector<float> py;
+    std::vector<float> pz;
+    std::vector<int64_t> nuid;
+    std::vector<int64_t> mother;
+};
+
+// True neutrino interactions (MC only): one entry per interaction in the spill.
+struct Interactions
+{
+    std::vector<int64_t> id;
+    std::vector<float> energy;
+    std::vector<int32_t> pdg;
+    std::vector<float> px;
+    std::vector<float> py;
+    std::vector<float> pz;
+    std::vector<float> vtxx;
+    std::vector<float> vtxy;
+    std::vector<float> vtxz;
     std::vector<int32_t> ccnc;
     std::vector<int32_t> mode;
+};
+
+// Everything read for one event. Energies and momenta are in GeV, positions in cm.
+struct EventProducts
+{
+    EventInfo info;
+    Hits hits;
+    HitTruth hit_truth;
+    Particles particles;
+    Interactions interactions;
 };
 
 } // namespace ndlar::hdf5

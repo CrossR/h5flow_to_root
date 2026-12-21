@@ -76,7 +76,7 @@ ndlar::hdf5::HDF5EventProvider provider("input.FLOW.hdf5");
 for (size_t i = 0; i < provider.get_num_events(); ++i)
 {
     const ndlar::hdf5::EventProducts event = provider.get_event(i);
-    // event.hit_x, event.mcp_pdg, ...
+    // event.hits.x, event.particles.pdg, ...
 }
 ```
 
@@ -131,7 +131,7 @@ and shouldn't need to change often.
 For example, to add a new column from the true particles to the output:
 
 1. Add it to `Trajectory` in `schema.hpp`, and to its `NDLAR_TABLE` list.
-2. Add a vector for it to `EventProducts` in [types.hpp](include/ndlar/hdf5/types.hpp).
+2. Add a vector for it to `Particles` in [types.hpp](include/ndlar/hdf5/types.hpp).
 3. Fill that vector in `append_trajectories` in `truth.cpp`.
 4. Add a `tree_->Branch(...)` line in `to_root.cpp`.
 

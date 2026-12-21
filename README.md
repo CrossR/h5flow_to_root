@@ -1,6 +1,6 @@
-# HDF5 Loader MVP
+# H5Flow To ROOT
 
-Converts ND-LAr h5flow (HDF5) files straight to the ROOT format LArRecoND
+Converts DUNE ND h5flow (HDF5) files straight to the ROOT format LArRecoND
 reads, in C++. This replaces running `h5_to_root_ndlarflow.py` followed by
 `rootToRootConversion.C`. It can also be used as a library, and can show events
 in the [HepEVD](https://github.com/CrossR/HepEVD) event display.

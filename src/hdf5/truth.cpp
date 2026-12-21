@@ -80,6 +80,18 @@ std::vector<Row> read_spill(const Table<Row> &table, const std::unordered_map<in
 
 } // namespace
 
+void TruthReader::check(MissingDatasets &missing, const paths::Layout &layout)
+{
+    missing.need_table(layout.backtrack);
+    missing.need_table(paths::kSegments);
+    missing.need_table(paths::kTrajectories);
+    missing.need_table(paths::kInteractions);
+    missing.need_link(layout.hit_to_backtrack);
+    missing.need_link(layout.event_to_prompt_hits);
+    missing.need_link(layout.prompt_hit_to_packet);
+    missing.need_link(layout.packet_to_segment);
+}
+
 TruthReader::TruthReader(const HighFive::File &file, const paths::Layout &layout, paths::HitType hit_type) :
     hit_type_(hit_type),
     backtrack_(file, layout.backtrack),

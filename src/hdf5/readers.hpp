@@ -342,4 +342,42 @@ private:
     int from_column_;
 };
 
+// Collects the tables and links a file is missing, so that they can all be
+// reported at once. Each reader lists what it needs in a check() function.
+class MissingDatasets
+{
+public:
+    explicit MissingDatasets(const HighFive::File &file) :
+        file_(file)
+    {
+    }
+
+    void need_table(const std::string &table)
+    {
+        if (!file_.exist(paths::data(table)))
+            missing_ += "\n  " + paths::data(table);
+    }
+
+    void need_link(const paths::Link &link)
+    {
+        if (!LinkReader::exists(file_, link))
+            missing_ += "\n  " + link.regions() + " (and the matching ref dataset)";
+    }
+
+    bool any() const
+    {
+        return !missing_.empty();
+    }
+
+    // One line per missing dataset, each starting with a newline.
+    const std::string &list() const
+    {
+        return missing_;
+    }
+
+private:
+    const HighFive::File &file_;
+    std::string missing_;
+};
+
 } // namespace ndlar::hdf5

@@ -17,6 +17,14 @@ namespace ndlar::hdf5
 namespace
 {
 
+// The tables and links needed to read the hits and event info.
+void check_event_tables(MissingDatasets &missing, const paths::Layout &layout)
+{
+    missing.need_table(paths::kEvents);
+    missing.need_table(layout.hits);
+    missing.need_link(layout.event_to_hits);
+}
+
 // Open the file, after checking it has everything we are going to read, so that
 // a problem is reported with the names of everything that is missing.
 HighFive::File open_and_check(const std::string &filepath, const paths::Layout &layout, bool has_mc)
@@ -27,39 +35,15 @@ HighFive::File open_and_check(const std::string &filepath, const paths::Layout &
 
     HighFive::File file(filepath, HighFive::File::ReadOnly);
 
-    std::string missing;
-
-    const auto need_table = [&](const std::string &table)
-    {
-        if (!file.exist(paths::data(table)))
-            missing += "\n  " + paths::data(table);
-    };
-    const auto need_link = [&](const paths::Link &link)
-    {
-        if (!LinkReader::exists(file, link))
-            missing += "\n  " + link.regions() + " (and the matching ref dataset)";
-    };
-
-    need_table(paths::kEvents);
-    need_table(layout.hits);
-    need_link(layout.event_to_hits);
-
+    MissingDatasets missing(file);
+    check_event_tables(missing, layout);
     if (has_mc)
-    {
-        need_table(layout.backtrack);
-        need_table(paths::kSegments);
-        need_table(paths::kTrajectories);
-        need_table(paths::kInteractions);
-        need_link(layout.hit_to_backtrack);
-        need_link(layout.event_to_prompt_hits);
-        need_link(layout.prompt_hit_to_packet);
-        need_link(layout.packet_to_segment);
-    }
+        TruthReader::check(missing, layout);
 
-    if (!missing.empty())
+    if (missing.any())
     {
         const std::string hint = has_mc ? "\nIf this is a data file, use --data." : "";
-        throw std::runtime_error(filepath + " is missing:" + missing + hint);
+        throw std::runtime_error(filepath + " is missing:" + missing.list() + hint);
     }
 
     return file;

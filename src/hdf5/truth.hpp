@@ -20,6 +20,9 @@ namespace ndlar::hdf5
 class TruthReader
 {
 public:
+    // Adds everything needed to read the truth to the list of missing datasets.
+    static void check(MissingDatasets &missing, const paths::Layout &layout);
+
     TruthReader(const HighFive::File &file, const paths::Layout &layout, paths::HitType hit_type);
 
     // Fills in the spill ID, the truth of each hit, and the true particles and

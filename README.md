@@ -42,7 +42,7 @@ make -j
 Convert a file:
 
 ```bash
-./test_h5_reader /pnfs/dune/scratch/users/rcross/temp/MiniProdN5p1_NDComplex_FHC.flow.full.sanddrift.0000002.FLOW.hdf5
+./h5flow_to_root /pnfs/dune/scratch/users/rcross/temp/MiniProdN5p1_NDComplex_FHC.flow.full.sanddrift.0000002.FLOW.hdf5
 ```
 
 | Option | What it does |
@@ -149,7 +149,7 @@ The same script compares against the original Python conversion:
 ```bash
 python h5_to_root_ndlarflow.py input.hdf5 0 0 0 uproot.root
 root -l -b -q 'rootToRootConversion.C(true, "uproot.root", "original.root")'
-./test_h5_reader input.hdf5 --output new.root
+./h5flow_to_root input.hdf5 --output new.root
 python scripts/compare.py original.root new.root
 ```
 

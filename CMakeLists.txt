@@ -75,20 +75,20 @@ target_include_directories(ndlar_io
 )
 
 # The command line converter.
-add_executable(test_h5_reader
-	test_h5_reader.cxx
+add_executable(h5flow_to_root
+	src/main.cpp
 	src/reader_app.cpp
 	src/geometry.cpp
 )
-target_link_libraries(test_h5_reader PRIVATE ndlar_io HepEVD)
+target_link_libraries(h5flow_to_root PRIVATE ndlar_io HepEVD)
 
 if (ROOT_FOUND)
-	target_sources(test_h5_reader PRIVATE src/to_root.cpp)
-	target_compile_definitions(test_h5_reader PRIVATE ROOT_FOUND)
-	target_link_libraries(test_h5_reader PRIVATE ${ROOT_LIBRARIES})
+	target_sources(h5flow_to_root PRIVATE src/to_root.cpp)
+	target_compile_definitions(h5flow_to_root PRIVATE ROOT_FOUND)
+	target_link_libraries(h5flow_to_root PRIVATE ${ROOT_LIBRARIES})
 	# Dictionaries for the nested vector types in the output tree.
-	target_include_directories(test_h5_reader PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-	root_generate_dictionary(G__ndlar_dict root_types.hpp LINKDEF src/root_linkdef.h MODULE test_h5_reader)
+	target_include_directories(h5flow_to_root PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+	root_generate_dictionary(G__ndlar_dict root_types.hpp LINKDEF src/root_linkdef.h MODULE h5flow_to_root)
 endif()
 
 # Library Export Code...

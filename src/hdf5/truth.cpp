@@ -195,9 +195,7 @@ void TruthReader::read(size_t event_index, const std::vector<uint32_t> &hit_rows
     // Every hit gets an entry, even if it ends up empty.
     out.hit_truth.resize(hits.size());
 
-    // Events with fewer than two hits are given no truth, matching the original
-    // Python conversion.
-    if (hits.size() < 2)
+    if (hits.size() < ndlar::kMinHitsForTruth)
         return;
 
     std::vector<uint32_t> prompt_hits;

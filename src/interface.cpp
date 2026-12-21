@@ -88,8 +88,9 @@ struct HDF5EventProvider::Impl
             truth.emplace(file, layout, type);
     }
 
-    // An event with any trigger on IO group 5 is labelled 5, otherwise it gets
-    // the IO group of its first trigger.
+    // An event with any trigger on the priority IO group is labelled with it,
+    // otherwise it gets the IO group of its first trigger. An event whose
+    // triggers are all on IO group 0 has no trigger.
     int32_t find_trigger_id(size_t event_index) const
     {
         if (!event_to_ext_trigs)
@@ -103,11 +104,18 @@ struct HDF5EventProvider::Impl
         if (std::all_of(io_groups.begin(), io_groups.end(), [](int32_t group) { return group == 0; }))
             return ndlar::kInvalidTrigger;
 
-        const bool has_group_5 = std::find(io_groups.begin(), io_groups.end(), 5) != io_groups.end();
-        return has_group_5 ? 5 : io_groups.front();
+        const bool has_priority_group = std::find(io_groups.begin(), io_groups.end(), ndlar::kPriorityTriggerIoGroup) != io_groups.end();
+        return has_priority_group ? ndlar::kPriorityTriggerIoGroup : io_groups.front();
     }
 
-    // The ID, timestamps and trigger of an event.
+    // Untriggered events can have timestamps too large to store.
+    static bool has_storable_timestamp(const EventProducts &out, const EventRow &event)
+    {
+        return out.info.trigger_id != ndlar::kInvalidTrigger || event.ts_start <= INT32_MAX;
+    }
+
+    // The ID, timestamps and trigger of an event. Timestamps that can't be
+    // stored are left as unknown.
     void add_event_info(size_t event_index, EventProducts &out) const
     {
         const EventRow &event = events[event_index];
@@ -115,9 +123,7 @@ struct HDF5EventProvider::Impl
         out.info.event_id = static_cast<int32_t>(event.id);
         out.info.trigger_id = find_trigger_id(event_index);
 
-        // Untriggered events can have timestamps too large to store, which are left
-        // as unknown.
-        if (out.info.trigger_id != ndlar::kInvalidTrigger || event.ts_start <= INT32_MAX)
+        if (has_storable_timestamp(out, event))
         {
             out.info.event_start_t = static_cast<int32_t>(event.ts_start);
             out.info.event_end_t = static_cast<int32_t>(event.ts_end);

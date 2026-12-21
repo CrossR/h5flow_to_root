@@ -1,93 +1,91 @@
+"""Check that two output ROOT files are identical.
+
+Used to check this reader against the original conversion, or against its own
+output from before a change. Exits with a non-zero status if they differ.
+
+Needs: awkward, numpy, uproot
+"""
+
 import sys
 
 import awkward as ak
 import numpy as np
 import uproot
 
+TREE_NAME = "events"
+
+
+def flatten(array):
+    """Split a nested array into its list lengths at each depth, and its values."""
+    lengths = []
+    while array.ndim > 1:
+        lengths.append(ak.to_numpy(ak.flatten(ak.num(array, axis=1), axis=None)))
+        array = ak.flatten(array, axis=1)
+    return lengths, ak.to_numpy(array)
+
+
+def difference(expected, actual):
+    """Describe how two branches differ, or return None if they are identical."""
+    if len(expected) != len(actual):
+        return f"{len(expected)} events vs {len(actual)}"
+
+    lengths_a, values_a = flatten(expected)
+    lengths_b, values_b = flatten(actual)
+
+    if len(lengths_a) != len(lengths_b):
+        return "different levels of nesting"
+
+    for depth, (a, b) in enumerate(zip(lengths_a, lengths_b), start=1):
+        if not np.array_equal(a, b):
+            return f"list lengths differ at depth {depth} ({len(values_a)} values vs {len(values_b)})"
+
+    is_float = values_a.dtype.kind == "f"
+    if np.array_equal(values_a, values_b, equal_nan=is_float):
+        return None
+
+    different = values_a != values_b
+    if is_float:
+        different &= ~(np.isnan(values_a) & np.isnan(values_b))
+    first = np.argmax(different)
+
+    return f"{different.sum()} of {len(values_a)} values differ, first: {values_a[first]} vs {values_b[first]}"
+
 
 def main():
     if len(sys.argv) != 3:
-        print("Usage: python compare_trees.py <cpp_output.root> <macro_output.root>")
-        sys.exit(1)
+        print("Usage: python compare.py <expected.root> <actual.root>")
+        return 2
 
-    file1_path = sys.argv[1]
-    file2_path = sys.argv[2]
-    tree_name = "events"
+    expected_path, actual_path = sys.argv[1], sys.argv[2]
+    failures = 0
 
-    print(f"Comparing '{file1_path}' against '{file2_path}'...")
+    with uproot.open(expected_path) as f1, uproot.open(actual_path) as f2:
+        expected, actual = f1[TREE_NAME], f2[TREE_NAME]
+        expected_types, actual_types = expected.typenames(), actual.typenames()
 
-    with uproot.open(file1_path) as f1, uproot.open(file2_path) as f2:
-        t1 = f1[tree_name]
-        t2 = f2[tree_name]
-        common_keys = sorted(list(set(t1.keys()).intersection(set(t2.keys()))))
-        unique_keys_t1 = sorted(list(set(t1.keys()) - set(t2.keys())))
-        unique_keys_t2 = sorted(list(set(t2.keys()) - set(t1.keys())))
+        for name in sorted(set(expected.keys()) | set(actual.keys())):
+            if name not in actual.keys():
+                problem = f"missing from {actual_path}"
+            elif name not in expected.keys():
+                problem = f"missing from {expected_path}"
+            elif expected_types[name] != actual_types[name]:
+                problem = f"type is {expected_types[name]} vs {actual_types[name]}"
+            else:
+                problem = difference(expected[name].array(), actual[name].array())
 
-        if unique_keys_t1:
-            print(f"⚠️ [WARN] Branches unique to {file1_path}: {unique_keys_t1}")
-        if unique_keys_t2:
-            print(f"⚠️ [WARN] Branches unique to {file2_path}: {unique_keys_t2}")
+            if problem:
+                print(f"FAIL {name}: {problem}")
+                failures += 1
 
-        all_match = True
-        for key in common_keys:
-            arr1 = t1[key].array()
-            arr2 = t2[key].array()
+        total = len(set(expected.keys()) | set(actual.keys()))
 
-            if len(arr1) != len(arr2):
-                print(
-                    f"❌ [FAIL] {key}: Event count mismatch! ({len(arr1)} vs {len(arr2)})"
-                )
-                all_match = False
-                continue
+    if failures:
+        print(f"{failures} of {total} branches differ.")
+        return 1
 
-            try:
-                if arr1.ndim > 1:
-                    # Check outer dimension (Number of Hits)
-                    hits_match = ak.all(ak.num(arr1, axis=1) == ak.num(arr2, axis=1))
-                    if not hits_match:
-                        print(
-                            f"❌ [FAIL] {key}: Number of hits in array differs! (C++ has {ak.sum(ak.num(arr1, axis=1))}, Python has {ak.sum(ak.num(arr2, axis=1))})"
-                        )
-                        all_match = False
-                        continue
-
-                    if arr1.ndim > 2:
-                        # Check inner dimension (Number of Matches per Hit)
-                        matches_match = ak.all(
-                            ak.num(arr1, axis=2) == ak.num(arr2, axis=2)
-                        )
-                        if not matches_match:
-                            print(
-                                f"❌ [FAIL] {key}: Number of truth matches per hit differs: (C++ has {ak.sum(ak.num(arr1, axis=2))}, Python has {ak.sum(ak.num(arr2, axis=2))})"
-                            )
-                            all_match = False
-                            continue
-
-                        # # Sort to guarantee order-invariance
-                        # arr1 = ak.sort(arr1, axis=-1)
-                        # arr2 = ak.sort(arr2, axis=-1)
-
-                is_equal = ak.all(ak.isclose(arr1, arr2, equal_nan=True))
-                if is_equal:
-                    num_events = len(arr1)
-                    num_hits = ak.sum(ak.num(arr1, axis=1)) if arr1.ndim > 1 else 0
-                    print(f"✅ [PASS] {key}: Both equal with {num_events} events and {num_hits} hits.")
-                else:
-                    print(f"❌ [FAIL] {key}: Value mismatch detected after sorting!")
-                    all_match = False
-
-            except Exception as e:
-                print(f"⚠️ [WARN] {key}: Could not perform direct comparison ({e})")
-                all_match = False
-
-        print("-" * 40)
-        if all_match:
-            print("✅ SUCCESS: All common branches match perfectly!")
-        else:
-            print(
-                "❌ FAILURE: Differences were found"
-            )
+    print(f"All {total} branches are identical.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
